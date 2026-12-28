@@ -1,0 +1,36 @@
+---
+// Coded evening skyline in the colours of the real Smakuly street buildings. Each window belongs to one flat type (.v0 to .v8).
+const T = [
+  { x: -20, w: 200, floors: 11, cols: 6, a: "#566079", b: "#48516A" },
+  { x: 196, w: 250, floors: 14, cols: 7, a: "#7A2422", b: "#5F1C1D" },
+  { x: 462, w: 310, floors: 16, cols: 9, a: "#6E8230", b: "#3B4138" },
+  { x: 790, w: 270, floors: 13, cols: 8, a: "#8E2A27", b: "#D8CFC2" },
+  { x: 1078, w: 210, floors: 15, cols: 6, a: "#8B8F99", b: "#5B2323" },
+  { x: 1304, w: 180, floors: 12, cols: 5, a: "#6E8230", b: "#566A2A" },
+];
+const FH = 29, GROUND = 640;
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const towers = T.map((t) => {
+  const cw = t.w / t.cols, top = GROUND - t.floors * FH - 26;
+  const rows = Array.from({ length: t.floors }, (_, f) => ({
+    f, cells: Array.from({ length: t.cols }, (_, c) => ({ x: +(t.x + c * cw + cw * 0.24).toFixed(1), y: GROUND - (f + 1) * FH - 16, w: +(cw * 0.52).toFixed(1), v: Math.floor(rnd() * 9), off: rnd() < 0.16 })),
+  }));
+  const stripes = Array.from({ length: t.cols }, (_, c) => ({ x: +(t.x + c * cw).toFixed(1), w: +(cw + 0.5).toFixed(1), odd: c % 3 === 1 }));
+  return { ...t, top, rows, stripes };
+});
+---
+<svg class="facade" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+  {towers.map((t) => (
+    <g>
+      {t.stripes.map((s) => <rect x={s.x} y={t.top} width={s.w} height={GROUND - t.top} fill={s.odd ? t.b : t.a} />)}
+      <rect x={t.x - 3} y={t.top - 8} width={t.w + 6} height="9" fill="#151a29" />
+      {t.rows.map((r) => (
+        <g class="fl" style={`--f:${r.f}`}>
+          {r.cells.map((c) => <rect class={c.off ? "w" : `w v${c.v}`} x={c.x} y={c.y} width={c.w} height="18" />)}
+        </g>
+      ))}
+    </g>
+  ))}
+  <rect x="0" y="628" width="1440" height="12" fill="#10141f" />
+</svg>

@@ -1,0 +1,21 @@
+/* Hallmark · shape: instrument-first scroll · genre: atmospheric · theme: custom · job: buy · idea: "a budget lights the windows you can afford" · vibe: "evening, lived-in, plain-spoken, warm"
+ * paper: #F6F1E8 · accent: #B5322E · display: Oswald · body: Commissioner · hero: lit evening facade with a budget slider · nav: anchors and a phone · footer: ground line · imagery: client renders and a coded facade · signature: windows that switch on with your budget
+ * axes: warm/condensed/red · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H4 E5 S4 R4 V4 · weakest: S, one window module is reused for cards and numbers */
+:root {
+  --color-bg: #F6F1E8;
+  --color-text: #1D2438;
+  --color-accent: #B5322E;
+  --font-display: "Oswald", system-ui, sans-serif;
+  --font-body: "Commissioner", system-ui, sans-serif;
+  --radius: 0px;
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+  --dur: 600ms;
+  --space: clamp(1rem, 0.6rem + 1.6vw, 2rem);
+  --container: 1320px;
+  --night: #1D2438;
+  --red: #B5322E;
+  --green: #8DA63A;
+  --lamp: #FFD27A;
+  --paper: #F6F1E8;
+}

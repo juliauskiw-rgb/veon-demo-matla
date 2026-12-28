@@ -1,0 +1,169 @@
+---
+import Base from "../layouts/Base.astro";
+import Section from "../components/Section.astro";
+import FutureLink from "../components/FutureLink.astro";
+import Facade from "../components/Facade.astro";
+import { flats, houses, PHONE, PHONE_TEXT } from "../data";
+import "../styles/site.css";
+const b = import.meta.env.BASE_URL.replace(/\/$/, "");
+const img = (n: string) => `${b}/img/${n}.webp`;
+const num = (a: number) => String(a).replace(".", ",");
+const usd = (p: number) => p.toLocaleString("uk-UA").replace(/[\u00a0\u202f]/g, "\u00a0") + "\u00a0$";
+const START = 60000;
+const fit = flats.filter((f) => f.price <= START).sort((x, y) => y.area - x.area)[0];
+const soon = "Розділ у розробці";
+const tel = `tel:${PHONE}`;
+const ld = {
+  "@context": "https://schema.org", "@type": "RealEstateAgent", name: "Матла", telephone: PHONE, email: "matla@ukr.net",
+  address: { "@type": "PostalAddress", streetAddress: "вул. Лучаківського, 6", addressLocality: "Тернопіль", addressCountry: "UA" },
+  openingHours: "Mo-Fr 09:00-17:00", sameAs: ["https://www.instagram.com/novobudovy_matla/"],
+};
+const faces = ["oswald:Oswald:500 600", "comm:Commissioner:400 600"].flatMap((f) => { const [k, n, w] = f.split(":"); return [["cyrillic", "U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116"], ["latin", "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212"]].map(([s, u]) => `@font-face{font-family:"${n}";font-weight:${w};font-display:swap;src:url(${b}/fonts/${k}-${s}.woff2) format("woff2");unicode-range:${u}}`); }).join("");
+---
+<Base lang="uk" title="Квартири в Тернополі від забудовника Матла: ціни та площі" description="Квартири в Тернополі від забудовника Матла: студії від 37 236 $, однокімнатні від 44 590 $, двокімнатні від 58 653 $. Оберіть бюджет і побачте, що на нього вистачає.">
+  <Fragment slot="head">
+    <link rel="icon" type="image/png" href={`${b}/favicon.png`} />
+    <link rel="preload" href={`${b}/fonts/oswald-cyrillic.woff2`} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${b}/fonts/comm-cyrillic.woff2`} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={faces} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(ld)} />
+  </Fragment>
+
+  <header slot="header" class="top">
+    <div class="container top__in">
+      <a href="#top" class="logo" aria-label="Матла, на початок"><img src={`${b}/img/logo-white.svg`} width="156" height="20" alt="Матла" /></a>
+      <nav aria-label="Головне меню">
+        <a href="#flats">Квартири</a><a href="#district">Будинки</a><a href="#oselya">єОселя</a><a href="#ground">Приміщення й паркінг</a><a href="#contacts">Контакти</a>
+      </nav>
+      <a class="top__tel" href={tel}>{PHONE_TEXT}</a>
+    </div>
+  </header>
+
+  <Section id="hero" class="hero" rec="R-001">
+    <div class="hero__sky" aria-hidden="true"></div>
+    <Facade />
+    <div class="container hero__in">
+      <h1 data-rec="R-003">Квартири в Тернополі, на які вистачає вашого бюджету</h1>
+      <div class="pick" data-rec="R-007">
+        <label class="pick__label" for="budget">Мій бюджет <output for="budget" data-budget>{usd(START)}</output></label>
+        <input id="budget" class="range" type="range" min="37000" max="92000" step="1000" value={START} data-range />
+        <div class="pick__out" aria-live="polite">
+          <p class="pick__name"><span data-rooms>{fit.rooms}</span> від <span data-area>{num(fit.area)}</span> м²</p>
+          <p class="pick__meta"><span data-place>{fit.place}</span>, від <strong data-price>{usd(fit.price)}</strong></p>
+        </div>
+        <a class="btn" href={tel}>Подзвонити про квартиру</a>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="flats" class="flats" rec="R-002">
+    <div class="container">
+      <div class="flats__head">
+        <h2>Світиться те, що вам підходить</h2>
+        <div class="flats__ctl">
+          <label for="budget2">Бюджет <output for="budget2" data-budget>{usd(START)}</output></label>
+          <input id="budget2" class="range range--ink" type="range" min="37000" max="92000" step="1000" value={START} data-range />
+        </div>
+      </div>
+      <ul class="list">
+        {flats.map((f) => (
+          <li class:list={["row", { "is-on": f.price <= START }]} data-p={f.price}>
+            <span class="row__win" aria-hidden="true"></span>
+            <span class="row__name">{f.rooms}<small>{f.place}</small></span>
+            <span class="row__area">від {num(f.area)} м²</span>
+            <span class="row__state">{f.state}</span>
+            <span class="row__price">від {usd(f.price)}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="note">Ціни та площі зі сторінок забудовника на DIM.RIA, оновлені 22 грудня 2026 року. Наявність і ціну конкретної квартири підтвердить відділ продажу.</p>
+      <FutureLink note={soon} class="more">Усі квартири з планами</FutureLink>
+    </div>
+  </Section>
+
+  <Section id="district" class="district" rec="R-004">
+    <div class="district__pic" data-dusk>
+      <picture>
+        <source media="(max-width: 700px)" srcset={img("district-m-s")} />
+        <img src={img("district")} srcset={`${img("district-s")} 780w, ${img("district")} 1600w`} sizes="100vw" width="1600" height="900" loading="lazy" alt="Візуалізація будинків Матли на вулиці Олександра Смакули: червоні та зелені фасади на заході сонця" />
+      </picture>
+      <div class="container"><h2>Вулиця Смакули, яку видно за кольором</h2></div>
+    </div>
+    <div class="container houses">
+      {houses.map((h) => (
+        <article class="house">
+          <img src={img(h.img)} srcset={`${img(h.img + "-s")} 560w, ${img(h.img)} 1000w`} sizes="(max-width: 700px) 92vw, 44vw" width="1000" height="750" loading="lazy" alt={`${h.name}, візуалізація забудовника`} />
+          <div><h3>{h.name}</h3><p>{h.text}</p>
+          <dl>{h.rows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+        </article>
+      ))}
+      <p class="houses__note">Зображення: візуалізації забудовника. Статус будинків за даними DIM.RIA, грудень 2026 року.</p>
+    </div>
+  </Section>
+
+  <Section id="oselya" class="oselya" rec="R-005">
+    <div class="container">
+      <h2>єОселя на готове житло</h2>
+      <p class="oselya__lead">Державна іпотека доступна для ЖК «Київський» і будинків на Смакули, 7 і 7А.</p>
+      <ul class="panes">
+        <li data-reveal><b>3–7%</b><span>річних</span></li>
+        <li data-reveal style="--reveal-delay:120ms"><b>10–20%</b><span>перший внесок</span></li>
+        <li data-reveal style="--reveal-delay:240ms"><b>до 20</b><span>років на виплату</span></li>
+      </ul>
+      <p class="note">Умови вказані на DIM.RIA. Ставку й суму для вашої родини визначає банк.</p>
+    </div>
+  </Section>
+
+  <Section id="ground" class="ground" rec="R-006">
+    <div class="container ground__in">
+      <h2>На першому поверсі працює бізнес, під будинком стоять авто</h2>
+      <div class="shop"><p class="big">120–365 м²</p><h3>Комерційні приміщення</h3><p>Вулиця Смакули: будинки 7, 7А, третя і четверта черги.</p><a class="btn btn--lamp" href={tel}>Дізнатися ціну приміщення</a></div>
+      <div class="park"><p class="big">14–30 м²</p><h3>Паркомісця</h3><p>У тих самих будинках. У будинку 7А ліфт їде просто в паркінг.</p><a class="btn btn--line" href={tel}>Дізнатися ціну паркомісця</a></div>
+    </div>
+  </Section>
+
+  <Section id="contacts" class="contacts">
+    <div class="container contacts__in">
+      <h2>Приходьте подивитися вікна зсередини</h2>
+      <div>
+        <a class="contacts__tel" href={tel}>{PHONE_TEXT}</a>
+        <p>Тернопіль, вул. Лучаківського, 6<br />Понеділок–п'ятниця, 09:00–17:00</p>
+        <p><a href="mailto:matla@ukr.net">matla@ukr.net</a></p>
+      </div>
+    </div>
+  </Section>
+
+  <footer slot="footer" class="foot">
+    <div class="container foot__in">
+      <img src={`${b}/img/logo-white.svg`} width="156" height="20" alt="Матла" loading="lazy" />
+      <p>Будуємо в Тернополі з 2003 року. Завершено понад 20 проєктів.</p>
+      <p class="foot__links"><a href="https://www.instagram.com/novobudovy_matla/" rel="noopener">Instagram</a><FutureLink note={soon}>Документи</FutureLink><FutureLink note={soon}>Як купити</FutureLink></p>
+    </div>
+  </footer>
+  <a class="callbar" href={tel} data-callbar>Подзвонити</a>
+
+  <script>
+    import { flats } from "../data";
+    const usd = (p: number) => p.toLocaleString("uk-UA").replace(/[\u00a0\u202f]/g, "\u00a0") + "\u00a0$";
+    const all = <T extends Element>(s: string) => [...document.querySelectorAll<T>(s)];
+    const ranges = all<HTMLInputElement>("[data-range]");
+    const facade = document.querySelector<SVGElement>(".facade")!;
+    const put = (k: string, v: string) => { const e = document.querySelector(`[data-${k}]`); if (e && e.textContent !== v) e.textContent = v; };
+    function update(v: number) {
+      const on = flats.filter((f) => f.price <= v);
+      const none = !on.length;
+      const best = none ? flats[0] : [...on].sort((a, b) => b.area - a.area)[0];
+      flats.forEach((f, i) => facade.style.setProperty(`--w${i}`, f.price <= v ? "var(--lamp)" : "var(--dark)"));
+      all<HTMLElement>("[data-p]").forEach((r) => r.classList.toggle("is-on", Number(r.dataset.p) <= v));
+      all("[data-budget]").forEach((o) => (o.textContent = usd(v)));
+      ranges.forEach((r) => { r.value = String(v); r.style.setProperty("--p", `${((v - 37000) / 55000) * 100}%`); r.setAttribute("aria-valuetext", usd(v)); });
+      put("rooms", best.rooms); put("area", String(best.area).replace(".", ",")); put("place", none ? `Найближча: ${best.place}` : best.place); put("price", usd(best.price));
+    }
+    ranges.forEach((r) => r.addEventListener("input", () => update(Number(r.value))));
+    update(Number(ranges[0].value));
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-dusk"); io.unobserve(e.target); } }), { threshold: 0.45 });
+    all("[data-dusk]").forEach((e) => io.observe(e));
+    const bar = document.querySelector("[data-callbar]")!;
+    new IntersectionObserver(([e]) => bar.classList.toggle("is-on", !e.isIntersecting)).observe(document.querySelector("#hero")!);
+  </script>
+</Base>
